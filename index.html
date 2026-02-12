@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ReBus Home Theater Configurator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+    body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #eef2f7;
+        color: #111;
+    }
+
+    header {
+        background: linear-gradient(135deg, #0a0d12, #1a1f2b);
+        color: white;
+        padding: 16px 24px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    main {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 16px;
+    }
+
+    h2 {
+        margin-top: 40px;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .panel {
+        background: white;
+        padding: 20px;
+        border-radius: 14px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        margin-top: 16px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    @media(max-width: 800px) {
+        .grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    label {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    select {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        border-radius: 8px;
+        border: 1px solid #c5ccd8;
+        background: #f7f9fc;
+        font-size: 14px;
+    }
+
+    .summary {
+        margin-top: 20px;
+        padding: 16px;
+        background: #f4f7fb;
+        border-radius: 12px;
+        border: 1px solid #d0d7e2;
+    }
+
+    .price {
+        font-size: 22px;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 4px 10px;
+        background: #e8eef7;
+        border-radius: 999px;
+        font-size: 12px;
+        margin: 4px 4px 0 0;
+    }
+</style>
+</head>
+
+<body>
+
+<header>ReBus Home Theater Configurator</header>
+
+<main>
+
+<!-- CONFIG PANEL -->
+<h2>Build Your Home Theater</h2>
+<div class="panel">
+    <div class="grid">
+
+        <!-- DISPLAY TYPE -->
+        <div>
+            <label>Display Type</label>
+            <select id="displayType">
+                <option value="oled">OLED TV</option>
+                <option value="qled">QLED TV</option>
+                <option value="projector">4K Projector</option>
+            </select>
+        </div>
+
+        <!-- MODEL -->
+        <div>
+            <label>Model</label>
+            <select id="model">
+                <!-- Filled by JS -->
+            </select>
+        </div>
+
+        <!-- SOUND SYSTEM -->
+        <div>
+            <label>7.1 Sound System</label>
+            <select id="sound">
+                <option value="1500">ReBus Atmos 7.1 — $1,499</option>
+                <option value="2500">ReBus Studio 7.1 Pro — $2,499</option>
+                <option value="3200">ReBus Cinema Ultra 7.1 — $3,199</option>
+                <option value="4500">ReBus THX Reference 7.1 — $4,499</option>
+            </select>
+        </div>
+
+        <!-- ROOM TYPE -->
+        <div>
+            <label>Room Type</label>
+            <select id="room">
+                <option value="living">Bright Living Room</option>
+                <option value="mixed">Mixed Lighting</option>
+                <option value="cinema">Dedicated Cinema Room</option>
+            </select>
+        </div>
+
+    </div>
+
+    <div class="summary">
+        <h3>Your Build</h3>
+        <div id="summaryText">Choose options to begin.</div>
+        <div class="price" id="priceText">$0</div>
+        <div id="tags"></div>
+    </div>
+</div>
+
+</main>
+
+<script>
+/* MODEL DATABASE */
+const models = {
+    oled: [
+        { name: "ReBus OLED Z9", price: 3299 },
+        { name: "ReBus OLED Infinity ZX200", price: 4499 },
+        { name: "ReBus OLED Cinema Elite CE‑XR", price: 6499 }
+    ],
+    qled: [
+        { name: "ReBus QLED X95", price: 2199 },
+        { name: "ReBus QLED Ultra QX140", price: 3299 },
+        { name: "ReBus QLED Cinema QC‑Pro", price: 3399 }
+    ],
+    projector: [
+        { name: "ReBus LaserBeam 4K", price: 2999 },
+        { name: "ReBus UltraBeam 4K HDR", price: 3999 },
+        { name: "ReBus CinemaBeam Pro 4K", price: 5499 }
+    ]
+};
+
+/* ELEMENTS */
+const displayType = document.getElementById("displayType");
+const modelSelect = document.getElementById("model");
+const sound = document.getElementById("sound");
+const room = document.getElementById("room");
+const summaryText = document.getElementById("summaryText");
+const priceText = document.getElementById("priceText");
+const tags = document.getElementById("tags");
+
+/* UPDATE MODEL LIST */
+function updateModels() {
+    const type = displayType.value;
+    modelSelect.innerHTML = "";
+    models[type].forEach(m => {
+        const opt = document.createElement("option");
+        opt.value = m.price;
+        opt.textContent = `${m.name} — $${m.price}`;
+        modelSelect.appendChild(opt);
+    });
+    updateSummary();
+}
+
+/* UPDATE SUMMARY */
+function updateSummary() {
+    const display = displayType.value;
+    const modelName = modelSelect.options[modelSelect.selectedIndex].text;
+    const modelPrice = parseInt(modelSelect.value);
+    const soundPrice = parseInt(sound.value);
+
+    const total = modelPrice + soundPrice;
+
+    summaryText.textContent = `${modelName} + ${sound.options[sound.selectedIndex].text}`;
+    priceText.textContent = "$" + total.toLocaleString();
+
+    tags.innerHTML = "";
+    addTag(display.toUpperCase());
+    addTag(room.value + " room");
+    addTag("7.1 Surround");
+}
+
+function addTag(text) {
+    const t = document.createElement("div");
+    t.className = "tag";
+    t.textContent = text;
+    tags.appendChild(t);
+}
+
+/* EVENT LISTENERS */
+displayType.addEventListener("change", updateModels);
+modelSelect.addEventListener("change", updateSummary);
+sound.addEventListener("change", updateSummary);
+room.addEventListener("change", updateSummary);
+
+/* INIT */
+updateModels();
+</script>
+
+</body>
+</html>
